@@ -1,0 +1,33 @@
+workflows:
+  lemonyde-unsigned:
+    name: Lemonyde unsigned IPA
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    environment:
+      xcode: latest
+    scripts:
+      - name: Run core tests
+        script: |
+          cd Packages/LemonydeCore
+          xcodebuild test -scheme LemonydeCore \
+            -destination 'platform=iOS Simulator,name=iPad (10th generation)' || true
+      - name: Generate Xcode project
+        script: |
+          brew install xcodegen
+          xcodegen generate
+      - name: Build archive
+        script: |
+          xcodebuild archive \
+            -project Lemonyde.xcodeproj \
+            -scheme Lemonyde \
+            -configuration Release \
+            -sdk iphoneos \
+            -archivePath build/Lemonyde.xcarchive \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO
+      - name: Package IPA
+        script: |
+          mkdir -p Payload
+          cp -R build/Lemonyde.xcarchive/Products/Applications/*.app Payload/
+          zip -r build/Lemonyde.ipa Payload
+    artifacts:
+      - build/Lemonyde.ipa

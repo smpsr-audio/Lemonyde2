@@ -1,0 +1,96 @@
+name: Lemonyde
+options:
+  bundleIdPrefix: com.smpsr
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+  developmentLanguage: en
+
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    TARGETED_DEVICE_FAMILY: "2"          # iPad only
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    DEVELOPMENT_TEAM: ""                 # fill in once you have a paid account
+
+packages:
+  LemonydeCore:
+    path: Packages/LemonydeCore
+
+targets:
+  Lemonyde:
+    type: application
+    platform: iOS
+    sources:
+      - App
+    dependencies:
+      - package: LemonydeCore
+      - target: LemonydeAUv3
+        embed: true
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: Lemonyde
+        UILaunchScreen: {}
+        UIRequiresFullScreen: false
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+          - UIInterfaceOrientationPortrait
+        UIBackgroundModes: [audio]
+        NSMicrophoneUsageDescription: Lemonyde needs the microphone to record vocals for pitch editing.
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: Audio
+            LSHandlerRank: Alternate
+            LSItemContentTypes:
+              - com.microsoft.waveform-audio
+              - public.mp3
+              - com.apple.m4a-audio
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.smpsr.lemonyde
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        INFOPLIST_KEY_NSHumanReadableCopyright: "© SMPSR Audio"
+
+  LemonydeAUv3:
+    type: app-extension
+    platform: iOS
+    sources:
+      - AUv3
+    dependencies:
+      - package: LemonydeCore
+    info:
+      path: AUv3/Info.plist
+      properties:
+        CFBundleDisplayName: Lemonyde
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.AudioUnit
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).AudioUnitFactory
+          NSExtensionAttributes:
+            AudioComponents:
+              - type: aufx                 # audio effect
+                subtype: Lmyd
+                manufacturer: SMPR
+                name: "SMPSR Audio: Lemonyde"
+                description: Lemonyde pitch, formant and timing editor
+                version: 1
+                sandboxSafe: true
+                tags: [Effects, Pitch]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.smpsr.lemonyde.auv3
+        SKIP_INSTALL: YES
+
+schemes:
+  Lemonyde:
+    build:
+      targets:
+        Lemonyde: all
+        LemonydeAUv3: all
+    run:
+      config: Debug
+    archive:
+      config: Release
